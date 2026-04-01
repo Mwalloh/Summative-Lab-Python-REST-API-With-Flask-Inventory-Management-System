@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Products</title>
+
+		<style>
+			body {
+				text-align: center;
+				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+				background-color: aliceblue;
+			}
+
+			h1 {
+				text-transform: uppercase;
+			}
+
+			section {
+				margin: 35px;
+			}
+
+			ul {
+				list-style-type: circle;
+				margin: 20px 300px;
+				margin-left: 450px;
+			}
+
+			li {
+				text-align: left;
+			}
+
+			form {
+				text-align: center;
+			}
+
+			input {
+				width: 18%;
+				padding: 8px 15px;
+				height: 25px;
+				border: none;
+				border: 1px solid black;
+				border-radius: 35px;
+			}
+
+			button {
+				width: 10%;
+				padding: 6px;
+				border: none;
+				border: 1px solid gray;
+				border-radius: 20px;
+				background-color: cornflowerblue;
+				color: white;
+			}
+
+			button:hover {
+				cursor: pointer;
+				background-color: darkblue;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1>Product Management Page</h1>
+		</header>
+
+		<hr />
+
+		<main>
+			<!-- Get all items -->
+			<h2>Available Products</h2>
+			{% if products %} {% for product in products %}
+			<ul>
+				<li>
+					<b>{{ product.product.product_name }}</b> -
+					<small>{{ product.code }}</small>
+				</li>
+			</ul>
+			{% endfor %} {% else %}
+			<h3 style="color: red">No products currently available.</h3>
+			{% endif %}
+
+			<hr />
+
+			<!-- Get a single item by id -->
+			<section id="get_product">
+				<h2>Get Product</h2>
+				<form action="/inventory/item" method="post">
+					<input
+						type="text"
+						name="id"
+						id="id"
+						placeholder="Enter product barcode..."
+						required
+					/> <br><br>
+					<button type="submit">Get</button>
+				</form>
+
+				{% if product %}
+				<ul>
+					<li>{{ product.product.product_name }}</li>
+				</ul>
+				{% endif %}
+			</section>
+
+			<hr />
+
+			<!-- Add a product -->
+			<section id="add_product">
+				<h2>Add Product</h2>
+				<p>
+					To see if your product was added, check in the
+					<b>"Available Products"</b>
+					section above.
+				</p>
+				<form action="/inventory/add" method="post">
+					<input
+						type="text"
+						name="code"
+						id="code"
+						placeholder="Enter product barcode..."
+						required
+					/> <br><br>
+					<button type="submit" id="add">Add</button>
+				</form>
+			</section>
+
+			<hr />
+
+			<section id="remove_product">
+				<h2>Remove Product</h2>
+				<p>
+					To see if a product has been removed, confirm that it isn't in the
+					<b>"Available Products"</b> section above.
+				</p>
+
+				<form>
+					<input
+						type="text"
+						name="code"
+						id="remove"
+						placeholder="Enter product barcode..."
+						required
+					/> <br><br>
+					<button onclick="deleteItem()">Delete</button>
+				</form>
+			</section>
+		</main>
+
+		<script>
+			function deleteItem() {
+				fetch("http://127.0.0.1:5555/inventory/remove", {
+					method: "DELETE",
+					headers: {
+						"Content-type": "application/json",
+					},
+				})
+					.then((res) => {
+						res.json();
+					})
+					.catch((error) => {
+						console.log(error);
+					});
+			}
+		</script>
+	</body>
+</html>
